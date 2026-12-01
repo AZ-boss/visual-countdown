@@ -12,8 +12,9 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
-  <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=3">
+  <script src="alarm.js?v=3" defer></script>
+  <script src="app.js?v=3" defer></script>
 </head>
 <body>
   <main id="main">
@@ -38,8 +39,12 @@
       </div>
     </section>
     <footer class="footer">
-      <span id="offline-status" role="status">正在准备离线使用…</span>
-      <button id="help-button" class="quiet">添加到主屏幕</button>
+      <div class="footer-links">
+        <span id="offline-status" role="status">正在准备离线使用…</span>
+        <button id="preview-sound" class="quiet">试听提示音</button>
+        <button id="help-button" class="quiet">添加到主屏幕</button>
+      </div>
+      <p class="background-note">请保持前台亮屏；锁屏、切走或关闭后可能无法响铃。</p>
     </footer>
   </main>
   <dialog id="duration-dialog" aria-labelledby="duration-title">
@@ -60,11 +65,20 @@
     <button id="default-colors" class="quiet">恢复白底红色</button>
     <div class="dialog-actions"><button type="button" data-close="colors-dialog" class="primary">完成</button></div>
   </dialog>
+  <dialog id="alarm-dialog" aria-labelledby="alarm-title" aria-describedby="alarm-description">
+    <h1 id="alarm-title">时间到了</h1>
+    <p id="alarm-description" class="hint">三声提示音，每隔几秒重复，直到你停止提醒。</p>
+    <p id="alarm-sound-hint" class="hint" hidden>声音尚未启用，请点下方按钮，并确认媒体音量已打开。</p>
+    <button id="enable-alarm-sound" class="secondary" hidden>启用提示音</button>
+    <div class="dialog-actions"><button id="stop-alarm" class="primary">停止提醒</button></div>
+  </dialog>
   <dialog id="help-dialog" aria-labelledby="help-title">
     <h1 id="help-title">像 App 一样打开</h1>
     <ol><li>用 iPhone 或 iPad 的 <strong>Safari</strong> 打开此页面。</li><li>点「分享」，选择「添加到主屏幕」。</li><li>如有「作为网页 App 打开」，保持开启，再点「添加」。</li></ol>
     <p class="hint">首次联网打开，看到「离线已就绪」后可离线使用。无需账号或每周续签。清除浏览器数据后，需要联网重新缓存。</p>
-    <p class="hint">网页在锁屏或后台时可能暂停，不能依赖准时提醒；回到页面会校准剩余时间。前台计时会在系统允许时保持亮屏。</p>
+    <aside class="usage-note"><strong>响铃时请保持这个页面在前台、屏幕亮着。</strong><p>锁屏、切到其他 App、退出或关闭网页后，计时和声音可能暂停，不能保证提醒。回来后会校准剩余时间。</p></aside>
+    <p class="hint">开始前可点“试听提示音”，确认媒体音量。前台计时会在系统允许时保持亮屏，但请勿主动锁屏。</p>
+    <p class="hint">想减少通知打扰，可在手机控制中心开启系统“专注模式／勿扰”。网页中的专注显示只是隐藏按钮、突出表盘；系统专注模式不会替代保持前台，也不保证后台响铃。</p>
     <div class="dialog-actions"><button type="button" data-close="help-dialog" class="primary">知道了</button></div>
   </dialog>
   <noscript>请允许 JavaScript，以使用本地倒计时。</noscript>
