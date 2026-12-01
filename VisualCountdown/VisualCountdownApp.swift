@@ -198,47 +198,6 @@ struct MacTimerPanel: View {
     }
 }
 
-struct DialColorControls: View {
-    @ObservedObject var store: TimerStore
-    var body: some View {
-        DisclosureGroup("表盘颜色") {
-            VStack(spacing: 10) {
-                ColorPicker("背景", selection: Binding(get: { store.backgroundColor }, set: {
-                    store.backgroundHex = DialPalette.hex(NSColor($0))
-                }), supportsOpacity: false)
-                HStack(spacing: 10) {
-                    swatch("背景白色", hex: "FFFFFF", background: true)
-                    swatch("背景米色", hex: "F3E9D2", background: true)
-                    swatch("背景浅蓝", hex: "DBEAFE", background: true)
-                    swatch("背景深灰", hex: "242424", background: true)
-                }
-                ColorPicker("倒计时扇面", selection: Binding(get: { store.sectorColor }, set: {
-                    store.sectorHex = DialPalette.hex(NSColor($0))
-                }), supportsOpacity: false)
-                HStack(spacing: 10) {
-                    swatch("扇面红色", hex: "FF3038", background: false)
-                    swatch("扇面蓝色", hex: "2563EB", background: false)
-                    swatch("扇面绿色", hex: "168A54", background: false)
-                    swatch("扇面橙色", hex: "F59E0B", background: false)
-                    swatch("扇面紫色", hex: "8B5CF6", background: false)
-                }
-                Button("恢复白底红色") { store.backgroundHex = "FFFFFF"; store.sectorHex = "FF3038" }
-                    .font(.caption)
-            }.padding(.top, 8)
-        }
-    }
-    private func swatch(_ name: String, hex: String, background: Bool) -> some View {
-        Button {
-            if background { store.backgroundHex = hex } else { store.sectorHex = hex }
-        } label: {
-            Circle().fill(DialPalette.color(hex))
-                .overlay(Circle().stroke(.gray.opacity(0.5), lineWidth: 1))
-                .frame(width: 20, height: 20)
-        }.buttonStyle(.plain).accessibilityLabel(name).help(name)
-    }
-
-}
-
 @MainActor
 enum MiniDialIcon {
     static func image(fraction: Double, background: NSColor, sector: NSColor) -> NSImage {
@@ -265,6 +224,58 @@ enum MiniDialIcon {
         return image
     }
 }
+#endif
+
+#if os(macOS) || os(iOS)
+struct DialColorControls: View {
+    @ObservedObject var store: TimerStore
+    @State private var expanded: Bool
+    init(store: TimerStore, initiallyExpanded: Bool = false) {
+        self.store = store
+        _expanded = State(initialValue: initiallyExpanded)
+    }
+    var body: some View {
+        DisclosureGroup("表盘颜色", isExpanded: $expanded) {
+            VStack(spacing: 10) {
+                ColorPicker("背景", selection: Binding(get: { store.backgroundColor }, set: {
+                    store.backgroundHex = DialPalette.hex($0)
+                }), supportsOpacity: false)
+                HStack(spacing: 10) {
+                    swatch("背景白色", hex: "FFFFFF", background: true)
+                    swatch("背景米色", hex: "F3E9D2", background: true)
+                    swatch("背景浅蓝", hex: "DBEAFE", background: true)
+                    swatch("背景深灰", hex: "242424", background: true)
+                }
+                ColorPicker("倒计时扇面", selection: Binding(get: { store.sectorColor }, set: {
+                    store.sectorHex = DialPalette.hex($0)
+                }), supportsOpacity: false)
+                HStack(spacing: 10) {
+                    swatch("扇面红色", hex: "FF3038", background: false)
+                    swatch("扇面蓝色", hex: "2563EB", background: false)
+                    swatch("扇面绿色", hex: "168A54", background: false)
+                    swatch("扇面橙色", hex: "F59E0B", background: false)
+                    swatch("扇面紫色", hex: "8B5CF6", background: false)
+                }
+                Button("恢复白底红色") { store.backgroundHex = "FFFFFF"; store.sectorHex = "FF3038" }
+                    .font(.caption)
+            }.padding(.top, 8)
+        }
+    }
+    private func swatch(_ name: String, hex: String, background: Bool) -> some View {
+        Button {
+            if background { store.backgroundHex = hex } else { store.sectorHex = hex }
+        } label: {
+            Circle().fill(DialPalette.color(hex))
+                .overlay(Circle().stroke(.gray.opacity(0.5), lineWidth: 1))
+                .frame(width: 20, height: 20)
+        }.buttonStyle(.plain).accessibilityLabel(name).help(name)
+#if os(iOS)
+        .frame(minWidth: 44, minHeight: 44)
+#endif
+    }
+
+}
+
 #endif
 
 @MainActor
@@ -369,6 +380,10 @@ struct ContentView: View {
     @State private var crown = 25.0
     @State private var editing = false
     @State private var input = "25"
+#if os(iOS)
+    @State private var showingColors = false
+    @State private var focusDisplay = false
+#endif
 #if os(watchOS)
     @FocusState private var crownFocused: Bool
 #endif
@@ -376,12 +391,18 @@ struct ContentView: View {
     private var adjustable: Bool { store.timer.phase == .ready || store.timer.phase == .finished }
     var body: some View {
         GeometryReader { geometry in
-            mainContent
+            Group {
+#if os(iOS)
+                mobileContent(size: geometry.size)
+#else
+                mainContent
+#endif
+            }
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 7).padding(.bottom, 3)
             .frame(width: geometry.size.width, height: geometry.size.height)
         }
-        .background(.white).preferredColorScheme(.light)
+        .background(screenBackground).preferredColorScheme(.light)
         #if os(watchOS)
         .focusable().focused($crownFocused)
         .digitalCrownRotation($crown, from: 1, through: 60, by: 1, sensitivity: .low, isContinuous: false, isHapticFeedbackEnabled: true)
@@ -391,8 +412,18 @@ struct ContentView: View {
         }
         .onAppear {
             crown = Double(store.timer.minutes); store.setActive(true)
+#if os(iOS)
+            focusDisplay = store.timer.phase == .running
+#endif
             focusCrown()
         }
+#if os(iOS)
+        .onChange(of: store.timer.phase) { _, phase in
+            withAnimation(.easeInOut(duration: 0.25)) {
+                focusDisplay = phase == .running
+            }
+        }
+#endif
         .onReceive(pulse) { _ in store.tick() }
         .onChange(of: scenePhase) { _, phase in
             store.setActive(phase == .active)
@@ -402,14 +433,46 @@ struct ContentView: View {
         .sheet(isPresented: $editing, onDismiss: { focusCrown() }) {
             minuteEditor
         }
+#if os(iOS)
+        .sheet(isPresented: $showingColors) {
+            NavigationStack {
+                Form {
+                    Section {
+                        Dial(fraction: store.timer.fraction, background: store.backgroundColor,
+                             sector: store.sectorColor, backgroundDark: store.backgroundIsDark,
+                             sectorDark: store.sectorIsDark)
+                            .frame(height: 150).frame(maxWidth: .infinity)
+                            .listRowBackground(Color.clear)
+                    }
+                    Section { DialColorControls(store: store, initiallyExpanded: true) }
+                }
+                .navigationTitle("表盘配色")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("完成") { showingColors = false }
+                    }
+                }
+            }
+            .presentationDetents([.large])
+        }
+#endif
     }
     private var mainContent: some View {
         VStack(spacing: 8) {
+            interactiveDial.frame(maxWidth: 520, maxHeight: .infinity)
+            timerControls
+        }
+    }
+    private var interactiveDial: some View {
                 GeometryReader { dialGeometry in
                     Dial(fraction: store.timer.fraction, background: store.backgroundColor, sector: store.sectorColor, backgroundDark: store.backgroundIsDark, sectorDark: store.sectorIsDark)
                         .contentShape(Circle())
                         .gesture(DragGesture(minimumDistance: 0).onChanged { value in
                             guard adjustable else { return }
+#if os(iOS)
+                            guard !focusDisplay else { return }
+#endif
                             let dx = value.location.x - dialGeometry.size.width / 2
                             let dy = value.location.y - dialGeometry.size.height / 2
                             guard hypot(dx, dy) > 12 else { return }
@@ -424,25 +487,115 @@ struct ContentView: View {
                         }
                 }
                 .aspectRatio(1, contentMode: .fit)
-                .frame(maxWidth: 520, maxHeight: .infinity)
+    }
+    private var timerControls: some View {
+        VStack(spacing: 12) {
                 Button {
                     input = String(store.timer.minutes); editing = true
                 } label: {
-                    Text(store.timer.display).font(.system(size: 24, weight: .semibold, design: .rounded)).monospacedDigit()
+                    Text(store.timer.display).font(.system(size: timerFontSize, weight: .semibold, design: .rounded)).monospacedDigit()
                 }
                 .buttonStyle(.plain).foregroundStyle(.black).disabled(!adjustable)
                 .accessibilityLabel("剩余时间 \(store.timer.display)，点按输入分钟")
+#if os(iOS)
+                .padding(.bottom, 8)
+#endif
                 HStack(spacing: 6) {
                     Button(store.timer.phase == .running ? "暂停" : store.timer.phase == .paused ? "继续" : "开始") {
                         store.toggle()
                     }
                     Button("重置") { store.reset(); crown = Double(store.timer.minutes) }
                 }
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: actionFontSize, weight: .semibold))
                 .buttonStyle(.bordered).tint(.red).fixedSize(horizontal: false, vertical: true)
+#if os(iOS)
+                .controlSize(.large)
+#endif
+#if os(iOS)
+                Button { showingColors = true } label: {
+                    Label("表盘颜色", systemImage: "paintpalette")
+                        .padding(.vertical, 10).frame(minWidth: 120)
+                }
+                .buttonStyle(.bordered).tint(.black)
+                .padding(.top, 8)
+#endif
                 if !store.notice.isEmpty { Text(store.notice).font(.system(size: 10)).foregroundStyle(.black) }
-            }
+        }
     }
+    private var timerFontSize: CGFloat {
+#if os(iOS)
+        44
+#else
+        24
+#endif
+    }
+    private var actionFontSize: CGFloat {
+#if os(iOS)
+        18
+#else
+        13
+#endif
+    }
+    private var screenBackground: Color {
+#if os(iOS)
+        focusDisplay ? Color(white: 0.035) : .white
+#else
+        .white
+#endif
+    }
+#if os(iOS)
+    @ViewBuilder
+    private func mobileContent(size: CGSize) -> some View {
+        let landscape = size.width > size.height
+        let side = focusDisplay
+            ? max(80, min(size.width - 28, size.height - 28, 600))
+            : landscape
+                ? max(80, min(size.height - 24, size.width * 0.38, 520))
+                : max(80, min(size.width - 28, size.height * 0.38, 520))
+        ZStack {
+            if focusDisplay {
+                Dial(fraction: store.timer.fraction, background: store.backgroundColor,
+                     sector: store.sectorColor, backgroundDark: store.backgroundIsDark,
+                     sectorDark: store.sectorIsDark)
+                    .frame(width: side, height: side)
+                    .contentShape(Circle())
+                    .onTapGesture { withAnimation { focusDisplay = false } }
+                    .accessibilityLabel("专注倒计时，剩余 \(store.timer.display)，点按显示控制")
+                    .accessibilityAddTraits(.isButton)
+            } else if landscape {
+                interactiveDial.frame(width: side, height: side)
+                    .simultaneousGesture(TapGesture().onEnded {
+                        if store.timer.phase == .running { withAnimation { focusDisplay = true } }
+                    })
+                HStack {
+                    Spacer()
+                    mobileControls.frame(width: min(220, max(160, size.width * 0.24)))
+                }.padding(.trailing, 12)
+            } else {
+                VStack(spacing: max(28, min(44, size.height * 0.055))) {
+                    interactiveDial.frame(width: side, height: side)
+                        .simultaneousGesture(TapGesture().onEnded {
+                            if store.timer.phase == .running { withAnimation { focusDisplay = true } }
+                        })
+                    mobileControls
+                    Spacer(minLength: 12)
+                }
+                .padding(.top, max(20, min(110, size.height * 0.14)))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            }
+        }
+        .frame(width: size.width, height: size.height)
+    }
+    private var mobileControls: some View {
+        VStack(spacing: 8) {
+            timerControls
+            if store.timer.phase == .running {
+                Button("只看表盘") { withAnimation { focusDisplay = true } }
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+    }
+#endif
     private var minuteEditor: some View {
         VStack(spacing: 8) {
                 Text("输入分钟 · 1–60").font(.headline)
@@ -546,10 +699,17 @@ enum DialPalette {
         return 0.2126*r + 0.7152*g + 0.0722*b < 0.5
     }
 #if os(macOS)
-    static func hex(_ color: NSColor) -> String {
-        guard let rgb = color.usingColorSpace(.sRGB) else { return "FFFFFF" }
+    static func hex(_ color: Color) -> String {
+        guard let rgb = NSColor(color).usingColorSpace(.sRGB) else { return "FFFFFF" }
         return String(format: "%02X%02X%02X", Int((rgb.redComponent*255).rounded()),
             Int((rgb.greenComponent*255).rounded()), Int((rgb.blueComponent*255).rounded()))
+    }
+#elseif os(iOS)
+    static func hex(_ color: Color) -> String {
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        guard UIColor(color).getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return "FFFFFF" }
+        return String(format: "%02X%02X%02X", Int((red*255).rounded()),
+                      Int((green*255).rounded()), Int((blue*255).rounded()))
     }
 #endif
 }

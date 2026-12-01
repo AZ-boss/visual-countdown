@@ -11,3 +11,12 @@ xcuserdata/
 *.provisionprofile
 .env
 .env.*
+*.cer
+*.crt
+*.csr
+*.key
+*.p8
+*.xcarchive/
+*.xcresult/
+*.log
+*.local.xcconfig
