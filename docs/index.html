@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="可视倒计时">
+  <meta name="description" content="离线可用的可视倒计时：表盘、自由配色与专注模式，无需登录或定期续签。">
+  <title>可视倒计时 · Visual Countdown</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main id="main">
+    <section class="timer-layout" aria-label="可视倒计时">
+      <div class="dial-shell">
+        <svg id="dial" viewBox="0 0 600 600" role="button" tabindex="0" aria-label="选择分钟，顺时针0、15、30、45">
+          <circle id="dial-bg" cx="300" cy="300" r="286" fill="white"/>
+          <path id="sector" fill="#ff3038"/>
+          <circle id="ring" cx="300" cy="300" r="286" fill="none" stroke="black" stroke-width="2"/>
+          <g id="ticks"></g><g id="labels"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button id="time" class="time" aria-label="输入分钟">25:00</button>
+        <div class="actions">
+          <button id="toggle" class="primary">开始</button>
+          <button id="reset" class="secondary">重置</button>
+        </div>
+        <button id="open-colors" class="color-entry"><span aria-hidden="true">◐</span> 表盘颜色</button>
+        <button id="focus-again" class="quiet" hidden>只看表盘</button>
+        <p id="finished" class="finished" role="status" hidden>时间到了</p>
+      </div>
+    </section>
+    <footer class="footer">
+      <span id="offline-status" role="status">正在准备离线使用…</span>
+      <button id="help-button" class="quiet">添加到主屏幕</button>
+    </footer>
+  </main>
+  <dialog id="duration-dialog" aria-labelledby="duration-title">
+    <form id="duration-form">
+      <h1 id="duration-title">设置分钟</h1>
+      <p class="hint">1–60 分钟，也可以直接拖动表盘。</p>
+      <label class="number-label"><input id="minutes" type="number" inputmode="numeric" min="1" max="60" step="1" required aria-label="分钟"> 分钟</label>
+      <p id="input-error" class="error" role="alert" hidden>请输入 1–60 的整数</p>
+      <div class="dialog-actions"><button type="button" data-close="duration-dialog" class="secondary">取消</button><button type="submit" class="primary">确定</button></div>
+    </form>
+  </dialog>
+  <dialog id="colors-dialog" aria-labelledby="colors-title">
+    <h1 id="colors-title">表盘配色</h1>
+    <div class="color-row"><label for="background-color">背景</label><input id="background-color" type="color" value="#ffffff"></div>
+    <div id="background-presets" class="swatches" aria-label="常用背景色"></div>
+    <div class="color-row"><label for="sector-color">倒计时扇面</label><input id="sector-color" type="color" value="#ff3038"></div>
+    <div id="sector-presets" class="swatches" aria-label="常用扇面色"></div>
+    <button id="default-colors" class="quiet">恢复白底红色</button>
+    <div class="dialog-actions"><button type="button" data-close="colors-dialog" class="primary">完成</button></div>
+  </dialog>
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <h1 id="help-title">像 App 一样打开</h1>
+    <ol><li>用 iPhone 或 iPad 的 <strong>Safari</strong> 打开此页面。</li><li>点「分享」，选择「添加到主屏幕」。</li><li>如有「作为网页 App 打开」，保持开启，再点「添加」。</li></ol>
+    <p class="hint">首次联网打开，看到「离线已就绪」后可离线使用。无需账号或每周续签。清除浏览器数据后，需要联网重新缓存。</p>
+    <p class="hint">网页在锁屏或后台时可能暂停，不能依赖准时提醒；回到页面会校准剩余时间。前台计时会在系统允许时保持亮屏。</p>
+    <div class="dialog-actions"><button type="button" data-close="help-dialog" class="primary">知道了</button></div>
+  </dialog>
+  <noscript>请允许 JavaScript，以使用本地倒计时。</noscript>
+</body>
+</html>
