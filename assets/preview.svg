@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" role="img" aria-labelledby="title desc">
+<title id="title">可视倒计时 · Visual Countdown</title>
+<desc id="desc">Mac App界面示意：白色圆形表盘、红色25分钟扇面、黑色每分钟刻度。支持悬浮置顶、菜单栏操作与自定义配色。</desc>
+<rect width="960" height="500" rx="28" fill="#f4f4f6"/>
+<g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+<text x="56" y="132" font-size="42" font-weight="650" fill="#171719">可视倒计时</text>
+<text x="58" y="173" font-size="23" fill="#6c6c70">Visual Countdown</text>
+<rect x="58" y="204" width="44" height="4" rx="2" fill="#ff3038"/>
+<text x="58" y="258" font-size="20" fill="#333338">悬浮小表盘 · 菜单栏操作</text>
+<text x="58" y="299" font-size="20" fill="#333338">背景与扇面，自由配色</text>
+<text x="58" y="340" font-size="20" fill="#333338">离线使用 · 无广告</text>
+<text x="58" y="447" font-size="15" fill="#87878c">Mac App 外观示意</text>
+</g>
+<circle cx="704" cy="250" r="183" fill="#e4e4e8" opacity=".55"/>
+<circle cx="704" cy="245" r="178" fill="white"/>
+
+<path d="M 704 245 L 704 71 A 174 174 0 0 1 791.000 395.688 Z" fill="#ff3038"/>
+<circle cx="704" cy="245" r="174" fill="none" stroke="#171719" stroke-width="1.5"/>
+<path d="M704.00 90.00 L704.00 72.00" stroke="#171719" stroke-width="2.4"/>
+<text x="704.00" y="112.76" fill="#171719" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="24" font-weight="500" text-anchor="middle" dominant-baseline="central">0</text>
+<path d="M721.14 81.90 L722.08 72.95" stroke="#171719" stroke-width="1.2"/>
+<path d="M738.10 84.58 L739.97 75.78" stroke="#171719" stroke-width="1.2"/>
+<path d="M754.68 89.03 L757.46 80.47" stroke="#171719" stroke-width="1.2"/>
+<path d="M770.70 95.18 L774.37 86.96" stroke="#171719" stroke-width="1.2"/>
+<path d="M781.50 110.77 L790.50 95.18" stroke="#171719" stroke-width="2.4"/>
+<text x="770.12" y="130.48" fill="#171719" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="24" font-weight="500" text-anchor="middle" dominant-baseline="central">5</text>
+<path d="M800.40 112.32 L805.69 105.04" stroke="#171719" stroke-width="1.2"/>
+<path d="M813.74 123.12 L819.76 116.44" stroke="#171719" stroke-width="1.2"/>
+<path d="M825.88 135.26 L832.56 129.24" stroke="#171719" stroke-width="1.2"/>
+<path d="M836.68 148.60 L843.96 143.31" stroke="#171719" stroke-width="1.2"/>
+<path d="M838.23 167.50 L853.82 158.50" stroke="#171719" stroke-width="2.4"/>
+<text x="818.52" y="178.88" fill="#171719" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="24" font-weight="500" text-anchor="middle" dominant-baseline="central">10</text>
+<path d="M853.82 178.30 L862.04 174.63" stroke="#171719" stroke-width="1.2"/>
+<path d="M859.97 194.32 L868.53 191.54" stroke="#171719" stroke-width="1.2"/>
+<path d="M864.42 210.90 L873.22 209.03" stroke="#171719" stroke-width="1.2"/>
+<path d="M867.10 227.86 L876.05 226.92" stroke="#171719" stroke-width="1.2"/>
+<path d="M859.00 245.00 L877.00 245.00" stroke="#171719" stroke-width="2.4"/>
+<text x="836.24" y="245.00" fill="#171719" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="24" font-weight="500" text-anchor="middle" dominant-baseline="central">15</text>
+<path d="M867.10 262.14 L876.05 263.08" stroke="#171719" stroke-width="1.2"/>
+<path d="M864.42 279.10 L873.22 280.97" stroke="#171719" stroke-width="1.2"/>
+<path d="M859.97 295.68 L868.53 298.46" stroke="#171719" stroke-width="1.2"/>
+<path d="M853.82 311.70 L862.04 315.37" stroke="#171719" stroke-width="1.2"/>
+<path d="M838.23 322.50 L853.82 331.50" stroke="#171719" stroke-width="2.4"/>
+<text x="818.52" y="311.12" fill="#171719" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="24" font-weight="500" text-anchor="middle" dominant-baseline="central">20</text>
+<path d="M836.68 341.40 L843.96 346.69" stroke="#171719" stroke-width="1.2"/>
+<path d="M825.88 354.74 L832.56 360.76" stroke="#171719" stroke-width="1.2"/>
+<path d="M813.74 366.88 L819.76 373.56" stroke="#171719" stroke-width="1.2"/>
+<path d="M800.40 377.68 L805.69 384.96" stroke="#171719" stroke-width="1.2"/>
+<path d="M781.50 379.23 L790.50 394.82" stroke="#171719" stroke-width="2.4"/>
+<text x="770.12" y="359.52" fill="#171719" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="24" font-weight="500" text-anchor="middle" dominant-baseline="central">25</text>
+<path d="M770.70 394.82 L774.37 403.04" stroke="#171719" stroke-width="1.2"/>
+<path d="M754.68 400.97 L757.46 409.53" stroke="#171719" stroke-width="1.2"/>
+<path d="M738.10 405.42 L739.97 414.22" stroke="#171719" stroke-width="1.2"/>
+<path d="M721.14 408.10 L722.08 417.05" stroke="#171719" stroke-width="1.2"/>
+<path d="M704.00 400.00 L704.00 418.00" stroke="#171719" stroke-width="2.4"/>
+<text x="704.00" y="377.24" fill="#171719" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="24" font-weight="500" text-anchor="middle" dominant-baseline="central">30</text>
+<path d="M686.86 408.10 L685.92 417.05" stroke="#171719" stroke-width="1.2"/>
+<path d="M669.90 405.42 L668.03 414.22" stroke="#171719" stroke-width="1.2"/>
+<path d="M653.32 400.97 L650.54 409.53" stroke="#171719" stroke-width="1.2"/>
+<path d="M637.30 394.82 L633.63 403.04" stroke="#171719" stroke-width="1.2"/>
+<path d="M626.50 379.23 L617.50 394.82" stroke="#171719" stroke-width="2.4"/>
+<text x="637.88" y="359.52" fill="#171719" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="24" font-weight="500" text-anchor="middle" dominant-baseline="central">35</text>
+<path d="M607.60 377.68 L602.31 384.96" stroke="#171719" stroke-width="1.2"/>
+<path d="M594.26 366.88 L588.24 373.56" stroke="#171719" stroke-width="1.2"/>
+<path d="M582.12 354.74 L575.44 360.76" stroke="#171719" stroke-width="1.2"/>
+<path d="M571.32 341.40 L564.04 346.69" stroke="#171719" stroke-width="1.2"/>
+<path d="M569.77 322.50 L554.18 331.50" stroke="#171719" stroke-width="2.4"/>
+<text x="589.48" y="311.12" fill="#171719" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="24" font-weight="500" text-anchor="middle" dominant-baseline="central">40</text>
+<path d="M554.18 311.70 L545.96 315.37" stroke="#171719" stroke-width="1.2"/>
+<path d="M548.03 295.68 L539.47 298.46" stroke="#171719" stroke-width="1.2"/>
+<path d="M543.58 279.10 L534.78 280.97" stroke="#171719" stroke-width="1.2"/>
+<path d="M540.90 262.14 L531.95 263.08" stroke="#171719" stroke-width="1.2"/>
+<path d="M549.00 245.00 L531.00 245.00" stroke="#171719" stroke-width="2.4"/>
+<text x="571.76" y="245.00" fill="#171719" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="24" font-weight="500" text-anchor="middle" dominant-baseline="central">45</text>
+<path d="M540.90 227.86 L531.95 226.92" stroke="#171719" stroke-width="1.2"/>
+<path d="M543.58 210.90 L534.78 209.03" stroke="#171719" stroke-width="1.2"/>
+<path d="M548.03 194.32 L539.47 191.54" stroke="#171719" stroke-width="1.2"/>
+<path d="M554.18 178.30 L545.96 174.63" stroke="#171719" stroke-width="1.2"/>
+<path d="M569.77 167.50 L554.18 158.50" stroke="#171719" stroke-width="2.4"/>
+<text x="589.48" y="178.88" fill="#171719" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="24" font-weight="500" text-anchor="middle" dominant-baseline="central">50</text>
+<path d="M571.32 148.60 L564.04 143.31" stroke="#171719" stroke-width="1.2"/>
+<path d="M582.12 135.26 L575.44 129.24" stroke="#171719" stroke-width="1.2"/>
+<path d="M594.26 123.12 L588.24 116.44" stroke="#171719" stroke-width="1.2"/>
+<path d="M607.60 112.32 L602.31 105.04" stroke="#171719" stroke-width="1.2"/>
+<path d="M626.50 110.77 L617.50 95.18" stroke="#171719" stroke-width="2.4"/>
+<text x="637.88" y="130.48" fill="#171719" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="24" font-weight="500" text-anchor="middle" dominant-baseline="central">55</text>
+<path d="M637.30 95.18 L633.63 86.96" stroke="#171719" stroke-width="1.2"/>
+<path d="M653.32 89.03 L650.54 80.47" stroke="#171719" stroke-width="1.2"/>
+<path d="M669.90 84.58 L668.03 75.78" stroke="#171719" stroke-width="1.2"/>
+<path d="M686.86 81.90 L685.92 72.95" stroke="#171719" stroke-width="1.2"/>
+</svg>
