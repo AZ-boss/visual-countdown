@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const KEY = 'visual-countdown.web.v1';
-  const CACHE_NAME = 'visual-countdown-web-v3';
+  const CACHE_NAME = 'visual-countdown-web-v4';
   const $ = id => document.getElementById(id);
   const defaults = {minutes:25,remaining:1500,deadline:null,phase:'ready',background:'#ffffff',sector:'#ff3038',alarmPending:false};
   let saved = {};
@@ -17,6 +17,43 @@
     if (state.phase === 'running' && !state.deadline) { state.phase = 'ready'; state.remaining = minutes * 60; }
   }
   state.alarmPending = saved.alarmPending === true && state.phase === 'finished';
+  const RECORDS_KEY='visual-countdown.records.v1';
+  let ledger, storageOK=true;
+  try {ledger=new CountdownRecords(JSON.parse(localStorage.getItem(RECORDS_KEY)||'null'));}catch {ledger=new CountdownRecords();storageOK=false;}
+  const newId=()=>crypto.randomUUID();
+  let activeRun=null;
+  try {if(saved.activeRun){CountdownRecords.validate({version:1,tasks:[],sessions:[{...saved.activeRun,completedAt:0}]});activeRun=saved.activeRun;}}catch{}
+  // Old timers started before task records were introduced remain unassigned.
+  if(!activeRun && ['running','paused'].includes(state.phase))activeRun={id:newId(),taskId:null,taskName:null,seconds:state.minutes*60};
+  const persistRecords=()=>{try{localStorage.setItem(RECORDS_KEY,JSON.stringify(ledger.data));storageOK=true;return true;}catch{storageOK=false;$('records-status').textContent='浏览器无法保存记录，请立即备份；不要关闭页面。';return false;}};
+  const duration=seconds=>{const m=Math.floor(seconds/60);return m>=60?`${Math.floor(m/60)} 小时${m%60?' '+m%60+' 分钟':''}`:`${m} 分钟`;};
+  let recordsView=null;
+  function renderRecords(){
+    const view=[ledger.data.tasks,ledger.data.sessions,ledger.data.selected,state.phase,activeRun?.taskId,activeRun?.taskName];
+    if(recordsView&&view.every((v,i)=>v===recordsView[i]))return;recordsView=view;
+    const locked=state.phase==='running'||state.phase==='paused';
+    const selected=locked?activeRun?.taskId:ledger.data.selected;
+    const task=ledger.data.tasks.find(t=>t.id===selected);
+    $('choose-task').textContent=`${task?.name||(locked?activeRun?.taskName:null)||'未命名'} · ${locked?'当前任务':'选择任务'}⌄`;
+    const summary=ledger.summary();$('total-time').textContent=duration(summary.reduce((n,g)=>n+g.seconds,0));
+    $('task-totals').replaceChildren();
+    for(const g of summary){const row=document.createElement('div');row.className='total-row';const label=document.createElement('span');label.textContent=g.name+(g.deleted?'（已删除）':'');const value=document.createElement('span');value.textContent=`${duration(g.seconds)} · ${g.count} 轮`;row.append(label,value);$('task-totals').append(row);}
+    if(!summary.length){const p=document.createElement('p');p.className='records-hint';p.textContent='完成第一轮后，这里会记下你的投入。';$('task-totals').append(p);}
+    $('task-options').replaceChildren();
+    const option=(id,name)=>{const row=document.createElement('div');row.className='task-option';const pick=document.createElement('button');pick.className='task-pick';pick.textContent=(selected===id?'✓ ':'')+name;pick.disabled=locked;pick.onclick=()=>{ledger.data.selected=id;persistRecords();renderRecords();$('tasks-dialog').close();};row.append(pick);if(id){for(const [label,action] of [['改名',()=>{editingTask=id;$('rename-name').value=name;$('rename-dialog').showModal();}],['删除',()=>{editingTask=id;$('delete-dialog').showModal();}]]){const button=document.createElement('button');button.className='quiet';button.textContent=label;button.setAttribute('aria-label',`${label}任务 ${name}`);button.onclick=action;row.append(button);}}$('task-options').append(row);};
+    option(null,'未命名');ledger.data.tasks.forEach(t=>option(t.id,t.name));
+    $('task-form').hidden=locked;
+    $('task-lock-hint').textContent=locked?'本轮任务已固定，改名会同步记录；开始下一轮前可重新选择。':'选择已有任务，也可以添加自己的任务。';
+  }
+  let editingTask=null;
+  $('choose-task').onclick=()=>{renderRecords();$('tasks-dialog').showModal();};
+  $('task-form').onsubmit=e=>{e.preventDefault();try{ledger.add(newId(),$('task-name').value);$('task-name').value='';$('task-error').textContent='';persistRecords();renderRecords();$('tasks-dialog').close();}catch{$('task-error').textContent='请输入 1–80 个字的任务名称。';}};
+  $('rename-form').onsubmit=e=>{e.preventDefault();if(!$('rename-name').value.trim())return;ledger.rename(editingTask,$('rename-name').value);if(activeRun?.taskId===editingTask)activeRun.taskName=$('rename-name').value.trim();persistRecords();save();renderRecords();$('rename-dialog').close();};
+  $('confirm-delete-task').onclick=()=>{ledger.remove(editingTask);persistRecords();renderRecords();$('delete-dialog').close();};
+  $('backup-records').onclick=()=>{const data=JSON.stringify({app:'visual-countdown',exportedAt:new Date().toISOString(),...ledger.data},null,2);const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`可视倒计时记录-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);$('records-status').textContent='已生成备份，请确认文件已保存到“文件”或下载文件夹。';};
+  $('restore-records').onclick=()=>$('backup-file').click();
+  $('backup-file').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>20*1024*1024)throw Error('备份文件过大');const incoming=JSON.parse(await file.text());ledger.merge(incoming);persistRecords();renderRecords();$('records-status').textContent=storageOK?'已合并恢复，重复记录不会重复累计。':'已恢复到页面，但浏览器无法保存，请立即备份。';}catch(error){$('records-status').textContent=`未恢复：${error.message}。原有记录没有改变。`;}finally{e.target.value='';}};
+  if(!storageOK)$('records-status').textContent='本机记录无法读取，原存储未覆盖。请先保留原备份或导出当前记录。';
   let focus = state.phase === 'running', wakeLock = null, wakeGeneration = 0, dragging = false;
   const ticks=[], labels=[], ns='http://www.w3.org/2000/svg';
   const point = (minute,r) => { const a=minute*Math.PI/30-Math.PI/2; return [300+Math.cos(a)*r,300+Math.sin(a)*r]; };
@@ -27,7 +64,7 @@
     $('ticks').append(line);ticks.push(line);
     if(major) {const [x,y]=point(minute,217),text=document.createElementNS(ns,'text');text.setAttribute('x',x);text.setAttribute('y',y);text.textContent=minute;$('labels').append(text);labels.push([minute,text]);}
   }
-  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch{}};
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({...state,activeRun}));}catch{}};
   const alarm = new CountdownAlarm({onStatus:ready=>{
     $('alarm-sound-hint').hidden = ready;
     $('enable-alarm-sound').hidden = ready;
@@ -56,6 +93,7 @@
     $('finished').hidden=state.phase!=='finished';
     if(state.alarmPending && !$('alarm-dialog').open) $('alarm-dialog').showModal();
     $('focus-again').hidden=state.phase!=='running';
+    renderRecords();
     document.body.classList.toggle('focus-mode',focus);
     $('dial').setAttribute('aria-label',focus?`剩余 ${format(state.remaining)}，点按显示控制`:`时间表盘，当前 ${state.minutes} 分钟`);
     document.title=state.phase==='running'?`${format(state.remaining)} · 可视倒计时`:'可视倒计时 · Visual Countdown';
@@ -75,15 +113,15 @@
   function tick() {
     if(state.phase!=='running')return;
     state.remaining=Math.max(0,(state.deadline-Date.now())/1000);
-    if(state.remaining===0){state.phase='finished';state.deadline=null;state.alarmPending=true;focus=false;save();keepAwake(true);alarm.start();}
+    if(state.remaining===0){if(activeRun){ledger.complete(activeRun,Math.round(state.deadline));persistRecords();}activeRun=null;state.phase='finished';state.deadline=null;state.alarmPending=true;focus=false;save();keepAwake(true);alarm.start();}
     render();
   }
   function toggle() {
     if(state.phase==='running'){tick();if(state.phase==='running'){state.phase='paused';state.deadline=null;}focus=false;keepAwake(false);}
-    else {stopAlarm();void alarm.unlock();if(state.phase==='finished')state.remaining=state.minutes*60;state.phase='running';state.deadline=Date.now()+state.remaining*1000;focus=true;keepAwake(true);}
+    else {if(!activeRun){const t=ledger.data.tasks.find(t=>t.id===ledger.data.selected);activeRun={id:newId(),taskId:t?.id||null,taskName:t?.name||null,seconds:state.minutes*60};}stopAlarm();void alarm.unlock();if(state.phase==='finished')state.remaining=state.minutes*60;state.phase='running';state.deadline=Date.now()+state.remaining*1000;focus=true;keepAwake(true);}
     save();render();
   }
-  function reset(){stopAlarm();state.phase='ready';state.remaining=state.minutes*60;state.deadline=null;focus=false;keepAwake(false);save();render();}
+  function reset(){activeRun=null;stopAlarm();state.phase='ready';state.remaining=state.minutes*60;state.deadline=null;focus=false;keepAwake(false);save();render();}
   function select(value){if(!editable())return;state.minutes=Math.max(1,Math.min(60,Math.round(value)));reset();}
   function selectAt(event){const rect=$('dial').getBoundingClientRect(),x=event.clientX-rect.left-rect.width/2,y=event.clientY-rect.top-rect.height/2;if(Math.hypot(x,y)<12)return;const a=(Math.atan2(x,-y)+2*Math.PI)%(2*Math.PI);select(Math.round(a*30/Math.PI)||60);}
   $('dial').addEventListener('pointerdown',e=>{if(!editable()||focus)return;dragging=true;$('dial').setPointerCapture(e.pointerId);selectAt(e);e.preventDefault();});
@@ -113,7 +151,7 @@
   $('default-colors').addEventListener('click',()=>{state.background=defaults.background;state.sector=defaults.sector;save();render();});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){const pending=state.alarmPending;tick();if(pending)void alarm.playRound();if(state.phase==='running'||state.alarmPending)keepAwake(true);}else save();});
   window.addEventListener('pagehide',save);
-  async function offlineStatus(){try{const paths=['./','./index.html','./styles.css?v=3','./app.js?v=3','./alarm.js?v=3','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png'];const ready=await caches.has(CACHE_NAME)&&(await Promise.all(paths.map(path=>caches.match(new URL(path,location.href))))).every(Boolean);$('offline-status').textContent=ready?'离线已就绪':navigator.onLine?'正在准备离线使用…':'首次使用请先联网';}catch{$('offline-status').textContent='当前浏览器无法启用离线缓存';}}
+  async function offlineStatus(){try{const paths=['./','./index.html','./styles.css?v=4','./app.js?v=4','./alarm.js?v=4','./records.js?v=4','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png'];const ready=await caches.has(CACHE_NAME)&&(await Promise.all(paths.map(path=>caches.match(new URL(path,location.href))))).every(Boolean);$('offline-status').textContent=ready?'离线已就绪':navigator.onLine?'正在准备离线使用…':'首次使用请先联网';}catch{$('offline-status').textContent='当前浏览器无法启用离线缓存';}}
   if('serviceWorker' in navigator && window.isSecureContext){
     navigator.serviceWorker.addEventListener('message',event=>{if(event.data?.type==='OFFLINE_READY')offlineStatus();});
     navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{navigator.serviceWorker.ready.then(()=>offlineStatus());if(reg.installing)reg.installing.addEventListener('statechange',offlineStatus);offlineStatus();}).catch(()=>{$('offline-status').textContent='离线准备失败，请联网后重新打开';});

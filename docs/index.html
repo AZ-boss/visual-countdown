@@ -12,9 +12,10 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=3">
-  <script src="alarm.js?v=3" defer></script>
-  <script src="app.js?v=3" defer></script>
+  <link rel="stylesheet" href="styles.css?v=4">
+  <script src="alarm.js?v=4" defer></script>
+  <script src="records.js?v=4" defer></script>
+  <script src="app.js?v=4" defer></script>
 </head>
 <body>
   <main id="main">
@@ -28,6 +29,7 @@
         </svg>
       </div>
       <div class="controls">
+        <button id="choose-task" class="task-entry" aria-label="选择计时任务">未命名 · 选择任务⌄</button>
         <button id="time" class="time" aria-label="输入分钟">25:00</button>
         <div class="actions">
           <button id="toggle" class="primary">开始</button>
@@ -38,6 +40,17 @@
         <p id="finished" class="finished" role="status" hidden>时间到了</p>
       </div>
     </section>
+    <section class="records-panel" aria-label="任务用时记录">
+      <details id="records-details">
+        <summary><span>我的累计用时 <strong id="total-time">0 分钟</strong></span><span class="disclosure" aria-hidden="true">⌄</span></summary>
+        <p class="records-hint">仅累计完整结束的倒计时；暂停不计时，重置未完成的一轮不入账。</p>
+        <div id="task-totals"></div>
+        <div class="backup-actions"><button id="backup-records" class="secondary">备份记录</button><button id="restore-records" class="secondary">恢复记录</button></div>
+        <input id="backup-file" type="file" accept=".json,application/json" hidden>
+        <p class="records-hint">记录只保存在当前浏览器。换设备或清理浏览器前，请先备份；恢复会合并去重。</p>
+        <p id="records-status" class="records-hint" role="status"></p>
+      </details>
+    </section>
     <footer class="footer">
       <div class="footer-links">
         <span id="offline-status" role="status">正在准备离线使用…</span>
@@ -47,6 +60,16 @@
       <p class="background-note">请保持前台亮屏；锁屏、切走或关闭后可能无法响铃。</p>
     </footer>
   </main>
+  <dialog id="tasks-dialog" aria-labelledby="tasks-title">
+    <h1 id="tasks-title">这段时间，做什么？</h1>
+    <p class="hint" id="task-lock-hint">开始前选择任务；计时中可改名，下一轮可换任务。</p>
+    <div id="task-options"></div>
+    <form id="task-form"><label for="task-name">新增任务</label><div class="task-input-row"><input id="task-name" maxlength="80" placeholder="例如：阅读、写论文" required><button class="primary" type="submit">添加</button></div></form>
+    <p id="task-error" class="error" role="alert"></p>
+    <div class="dialog-actions"><button type="button" data-close="tasks-dialog" class="secondary">完成</button></div>
+  </dialog>
+  <dialog id="rename-dialog" aria-labelledby="rename-title"><form id="rename-form"><h1 id="rename-title">修改任务名称</h1><input id="rename-name" maxlength="80" required aria-label="任务名称"><div class="dialog-actions"><button type="button" data-close="rename-dialog" class="secondary">取消</button><button type="submit" class="primary">保存</button></div></form></dialog>
+  <dialog id="delete-dialog" aria-labelledby="delete-title"><h1 id="delete-title">删除这个任务？</h1><p class="hint">任务将从选择列表移除，已有用时记录会保留。你可以先备份。</p><div class="dialog-actions"><button type="button" data-close="delete-dialog" class="secondary">取消</button><button id="confirm-delete-task" class="primary">删除任务</button></div></dialog>
   <dialog id="duration-dialog" aria-labelledby="duration-title">
     <form id="duration-form">
       <h1 id="duration-title">设置分钟</h1>
