@@ -12,10 +12,10 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=4">
-  <script src="alarm.js?v=4" defer></script>
-  <script src="records.js?v=4" defer></script>
-  <script src="app.js?v=4" defer></script>
+  <link rel="stylesheet" href="styles.css?v=5">
+  <script src="alarm.js?v=5" defer></script>
+  <script src="records.js?v=5" defer></script>
+  <script src="app.js?v=5" defer></script>
 </head>
 <body>
   <main id="main">
@@ -43,7 +43,7 @@
     <section class="records-panel" aria-label="任务用时记录">
       <details id="records-details">
         <summary><span>我的累计用时 <strong id="total-time">0 分钟</strong></span><span class="disclosure" aria-hidden="true">⌄</span></summary>
-        <p class="records-hint">仅累计完整结束的倒计时；暂停不计时，重置未完成的一轮不入账。</p>
+        <p class="records-hint">按实际计时秒数累计；暂停期间不计入，重置也会保留已经用掉的时间。</p>
         <div id="task-totals"></div>
         <div class="backup-actions"><button id="backup-records" class="secondary">备份记录</button><button id="restore-records" class="secondary">恢复记录</button></div>
         <input id="backup-file" type="file" accept=".json,application/json" hidden>

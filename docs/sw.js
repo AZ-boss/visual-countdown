@@ -1,6 +1,6 @@
 'use strict';
-const CACHE = 'visual-countdown-web-v4';
-const SHELL = ['./','./index.html','./styles.css?v=4','./app.js?v=4','./alarm.js?v=4','./records.js?v=4','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png'];
+const CACHE = 'visual-countdown-web-v5';
+const SHELL = ['./','./index.html','./styles.css?v=5','./app.js?v=5','./alarm.js?v=5','./records.js?v=5','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(SHELL.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})));await self.skipWaiting();})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith('visual-countdown-web-')&&name!==CACHE)await caches.delete(name);await self.clients.claim();for(const client of await self.clients.matchAll())client.postMessage({type:'OFFLINE_READY'});})()));
 self.addEventListener('fetch',event=>{
